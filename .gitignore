@@ -1,1 +1,2 @@
-.state/backup/
+.state/
+multiwfn_i18n/__pycache__/
