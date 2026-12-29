@@ -43,9 +43,8 @@ def _is_word_char(char: str) -> bool:
 def decode_source(raw: bytes) -> tuple[str, str]:
     """Decode source bytes without newline conversion.
 
-    The returned encoding is the original encoding.  Output files containing a
-    translation are written as UTF-8 with BOM so Intel Fortran recognizes CJK
-    literals regardless of the machine's ANSI code page.
+    The returned encoding is the original encoding.  The selected output
+    encoding is applied later by the patch engine.
     """
 
     if raw.startswith(b"\xef\xbb\xbf"):

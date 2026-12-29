@@ -17,7 +17,18 @@ from pathlib import Path, PurePosixPath
 from .fortran_io import decode_source, encode_literal, scan_stdout_literals
 
 
-SOURCE_ENCODINGS = ("gbk", "utf-8-sig")
+SOURCE_ENCODINGS = ("gbk", "utf-8", "utf-8-sig")
+PLATFORMS = ("windows", "linux")
+PLATFORM_BASELINES = {
+    "windows": "project-baseline.json",
+    "linux": "project-baseline-linux.json",
+}
+PLATFORM_ENCODINGS = {"windows": "gbk", "linux": "utf-8"}
+SOURCE_ENCODING_LABELS = {
+    "gbk": "GBK (CP936/ANSI，无 BOM)",
+    "utf-8": "UTF-8 (无 BOM)",
+    "utf-8-sig": "UTF-8 with BOM",
+}
 
 
 class MappingError(ValueError):
@@ -99,11 +110,24 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def load_mapping(path: Path, source_encoding: str = "gbk") -> list[MappingEntry]:
+def source_encoding_label(source_encoding: str) -> str:
+    try:
+        return SOURCE_ENCODING_LABELS[source_encoding]
+    except KeyError as exc:
+        raise ValueError(f"unsupported source encoding: {source_encoding!r}") from exc
+
+
+def load_mapping(
+    path: Path,
+    source_encoding: str = "gbk",
+    enforce_byte_budget: bool = True,
+) -> list[MappingEntry]:
     """Load a UTF-8 CSV mapping with columns id,english,chinese,note.
 
-    The display-literal byte budget is checked in the encoding that will be
-    written to the Fortran sources (GBK by default, or BOM UTF-8).
+    The legacy 80-byte display-literal budget is controlled by the caller.
+    Windows targets enable it for their CP936 compatibility modes; Linux
+    targets disable it because the shared mapping is already compacted for
+    Windows and expands in UTF-8.
     """
 
     expected = ["id", "english", "chinese", "note"]
@@ -111,7 +135,7 @@ def load_mapping(path: Path, source_encoding: str = "gbk") -> list[MappingEntry]
         raise MappingError(
             f"不支持的源文件编码 {source_encoding!r}；可选：{', '.join(SOURCE_ENCODINGS)}"
         )
-    budget_encoding = "utf-8" if source_encoding == "utf-8-sig" else "gbk"
+    budget_encoding = "utf-8" if source_encoding.startswith("utf-8") else "gbk"
     encoding_label = "UTF-8" if budget_encoding == "utf-8" else "GBK"
     # Intel Fortran's list-directed console output wraps at 80 bytes.  Its
     # wrapper works on bytes, so a longer UTF-8 translation can put a line
@@ -165,7 +189,7 @@ def load_mapping(path: Path, source_encoding: str = "gbk") -> list[MappingEntry]
                     "请修改词条，或对该供 UTF-8 环境使用的映射表显式选择 --source-encoding utf-8-sig。"
                 ) from exc
             byte_budget = max(original_bytes, short_literal_byte_ceiling)
-            if translated_bytes > byte_budget:
+            if enforce_byte_budget and translated_bytes > byte_budget:
                 raise MappingError(
                     f"词条映射表第 {line_number} 行：chinese 的 {encoding_label} 字节数 {translated_bytes} "
                     f"超过安全预算 {byte_budget}（英文 {original_bytes} 字节）。"
@@ -211,15 +235,24 @@ def _safe_relative(relative: str) -> Path:
     return Path(*pure.parts)
 
 
-def create_baseline(target: Path, relative_paths: list[str]) -> dict:
+def create_baseline(
+    target: Path, relative_paths: list[str], platform: str = "windows"
+) -> dict:
+    if platform not in PLATFORMS:
+        raise ValueError(f"unsupported platform: {platform!r}")
     files: dict[str, dict] = {}
     for relative in sorted(relative_paths):
         path = target.joinpath(*PurePosixPath(relative).parts)
         raw = path.read_bytes()
         files[relative] = {"sha256": sha256_bytes(raw), "size": len(raw)}
+    descriptions = {
+        "windows": "Original English source files for Multiwfn 2026.12.26 Win64",
+        "linux": "Original English source files for Multiwfn 2026.12.28 Linux",
+    }
     return {
         "schema": 1,
-        "description": "Original English source files for Multiwfn 2026.12.26 Win64",
+        "platform": platform,
+        "description": descriptions[platform],
         "files": files,
     }
 
@@ -229,13 +262,52 @@ def load_baseline(path: Path) -> dict[str, dict]:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise PatchError(f"无法加载原始文件基准：{path}：{exc}") from exc
-    if data.get("schema") != 1 or not isinstance(data.get("files"), dict) or not data["files"]:
+    if (
+        not isinstance(data, dict)
+        or data.get("schema") != 1
+        or not isinstance(data.get("files"), dict)
+        or not data["files"]
+    ):
         raise PatchError(f"原始文件基准格式无效：{path}")
+    if "platform" in data and data["platform"] not in PLATFORMS:
+        raise PatchError(f"原始文件基准的平台无效：{path}")
     for relative, record in data["files"].items():
         _safe_relative(relative)
         if not isinstance(record, dict) or not isinstance(record.get("sha256"), str):
             raise PatchError(f"原始文件基准条目无效：{relative}")
     return data["files"]
+
+
+def baseline_platform(path: Path) -> str | None:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise PatchError(f"无法加载原始文件基准：{path}：{exc}") from exc
+    if not isinstance(data, dict):
+        raise PatchError(f"原始文件基准格式无效：{path}")
+    platform = data.get("platform")
+    if platform is not None and platform not in PLATFORMS:
+        raise PatchError(f"原始文件基准的平台无效：{path}")
+    return platform
+
+
+def detect_target_platform(target: Path) -> str | None:
+    """Identify a Multiwfn source package from platform-specific build files."""
+
+    windows_markers = [
+        name for name in ("Multiwfn.vfproj", "Multiwfn.slnx") if (target / name).is_file()
+    ]
+    linux_marker = (target / "Makefile").is_file()
+    if windows_markers and linux_marker:
+        raise PatchError(
+            "目标目录同时包含 Windows 工程文件和 Linux Makefile，无法自动判断平台；"
+            "请用 --platform windows 或 --platform linux 明确指定。"
+        )
+    if windows_markers:
+        return "windows"
+    if linux_marker:
+        return "linux"
+    return None
 
 
 def _atomic_write(path: Path, data: bytes) -> None:
@@ -272,6 +344,7 @@ class PatchEngine:
         baseline_path: Path,
         state_dir: Path | None = None,
         source_encoding: str = "gbk",
+        platform: str = "windows",
     ) -> None:
         self.target = Path(target).resolve()
         self.patch_root = Path(patch_root).resolve()
@@ -281,7 +354,12 @@ class PatchEngine:
             raise PatchError(
                 f"不支持的源文件编码 {source_encoding!r}；可选：{', '.join(SOURCE_ENCODINGS)}"
             )
+        if platform not in PLATFORMS:
+            raise PatchError(
+                f"不支持的平台 {platform!r}；可选：{', '.join(PLATFORMS)}"
+            )
         self.source_encoding = source_encoding
+        self.platform = platform
         self.state_dir = (
             Path(state_dir).resolve() if state_dir is not None else self.patch_root / ".state"
         )
@@ -332,7 +410,11 @@ class PatchEngine:
         mismatches = self._verify_baseline(baseline)
         if mismatches:
             raise PatchError(self._mismatch_message(mismatches))
-        entries = load_mapping(self.mapping_path, self.source_encoding)
+        entries = load_mapping(
+            self.mapping_path,
+            self.source_encoding,
+            enforce_byte_budget=self.platform == "windows",
+        )
         per_file, _, changed_files, unused, counts = self._scan_target(baseline, entries)
         return Plan(
             mapping_count=len(entries),
@@ -358,7 +440,11 @@ class PatchEngine:
         mismatches = self._verify_baseline(baseline)
         if mismatches:
             raise PatchError(self._mismatch_message(mismatches))
-        entries = load_mapping(self.mapping_path, self.source_encoding)
+        entries = load_mapping(
+            self.mapping_path,
+            self.source_encoding,
+            enforce_byte_budget=self.platform == "windows",
+        )
         per_file, original, changed_files, unused, counts = self._scan_target(baseline, entries)
         total = sum(item.replacements for item in per_file.values())
         if not changed_files or not total:
@@ -371,19 +457,17 @@ class PatchEngine:
         localized_bytes: dict[str, bytes] = {}
         file_records: dict[str, dict] = {}
         for relative, localized in per_file.items():
-            # The default is GBK (Windows ANSI CP936): it is understood by both
-            # the Visual Studio editor and Intel Fortran on a Simplified
-            # Chinese system, and the exe emits bytes that match the default
-            # console code page.  UTF-8 with BOM remains selectable for UTF-8
-            # consoles/compiler setups.  Restore always uses exact original
-            # bytes, never a reverse transcoding.
+            # Windows defaults to GBK/CP936 for Visual Studio and the Chinese
+            # console.  Linux defaults to plain UTF-8.  BOM UTF-8 remains a
+            # selectable compatibility mode.  Restore always uses exact
+            # original bytes, never a reverse transcoding.
             try:
                 new_raw = localized.text.encode(self.source_encoding)
             except UnicodeEncodeError as exc:
                 offending = localized.text[exc.start:exc.end]
                 raise PatchError(
                     f"词条译文包含无法用 {self.source_encoding.upper()} 编码的字符 {offending!r}；"
-                    "请修改映射表，或显式使用 --source-encoding utf-8-sig。未写入任何文件。"
+                    "请修改映射表，或改用 UTF-8 源文件编码。未写入任何文件。"
                 ) from exc
             localized_bytes[relative] = new_raw
             old_raw = original[relative]
@@ -402,6 +486,7 @@ class PatchEngine:
         manifest = {
             "schema": 1,
             "language": "zh-CN",
+            "platform": self.platform,
             "source_encoding": self.source_encoding,
             "applied_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "mapping": {

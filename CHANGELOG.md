@@ -1,12 +1,20 @@
 # 版本说明
 
-**当前版本：2026.12.26**
+## v1.5.0（2026-12-29）
 
-本补丁用于对 `Multiwfn_2026.12.26_src_Win64` 的英文屏幕提示做可逆的简体中文本地化。它位于 Multiwfn 项目目录之外，只通过 Python 命令行运行；应用前校验原始英文文件哈希，还原时使用原始字节备份。
+- 同时支持 Windows 与 Linux Multiwfn 源包：按 `Multiwfn.vfproj`/`Makefile` 自动识别目标平台，也允许用 `--platform` 显式指定。
+- 新增 Linux 源包基线 `project-baseline-linux.json`；Windows 继续使用 `project-baseline.json`，两份基线分别保留各自的版本差异。
+- 源文件编码改为按目标平台选择：Windows 默认 GBK（CP936，无 BOM），Linux 默认 UTF-8（无 BOM）；仍可显式覆盖编码。
+- Linux 目标不再套用 Windows 的 80 字节兼容性限制，现有词条表可直接用于 Linux；Windows 目标保留原有字节校验。
+- `apply`、`restore` 的下一步构建提示会按目标平台显示 Visual Studio 或 `make`/`make noGUI` 命令。
+
+**支持Multiwfn版本：2026.12.26(win)/2026.12.28(linux)**
+
+本补丁用于对 Multiwfn 的英文屏幕提示做可逆的简体中文本地化。它位于 Multiwfn 项目目录之外，只通过 Python 命令行运行；应用前校验原始英文文件哈希，还原时使用原始字节备份。
 
 ## 兼容性与环境
 
-- 适用源包：`Multiwfn_2026.12.26_src_Win64`；基准固定为 67 个文件，源文件须与 [project-baseline.json](project-baseline.json) 一致。
+- 适用源包：`Multiwfn_2026.12.26_src_Win64`；`Multiwfn_2026.12.28_src_Linux`；基准固定为 67 个文件，源文件须与 [project-baseline.json](project-baseline.json) 一致。
 - 测试环境：Windows x64、Visual Studio Community 2026 18.13.2、Intel Fortran ifx 2026.3.0、Python 3.10.15。
 - 运行依赖：仅 Python 标准库；补丁本身不访问网络，不依赖第三方包。
 - 源码编码：默认 GBK（CP936，无 BOM）；可用 `--source-encoding utf-8-sig` 为 UTF-8 环境重建。

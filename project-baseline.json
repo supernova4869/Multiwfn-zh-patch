@@ -1,5 +1,6 @@
 {
   "schema": 1,
+  "platform": "windows",
   "description": "Original English source files for Multiwfn 2026.12.26 Win64",
   "files": {
     "0123dim.f90": {

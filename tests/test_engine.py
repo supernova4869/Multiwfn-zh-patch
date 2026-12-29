@@ -101,6 +101,10 @@ class MappingFileTests(unittest.TestCase):
         self.assertEqual(engine.load_mapping(self.path, "gbk")[0].chinese, "中" * 15)
         with self.assertRaisesRegex(engine.MappingError, "UTF-8 字节"):
             engine.load_mapping(self.path, "utf-8-sig")
+        self.assertEqual(
+            engine.load_mapping(self.path, "utf-8", enforce_byte_budget=False)[0].chinese,
+            "中" * 15,
+        )
 
 
 class PureTranslationTests(unittest.TestCase):
@@ -277,6 +281,29 @@ class EngineEndToEndTests(unittest.TestCase):
         self.assertEqual(manifest["source_encoding"], "utf-8-sig")
         tool.restore()
         self.assertEqual(self.main.read_bytes(), ENGLISH.encode("gb18030"))
+
+    def test_linux_utf8_source_encoding_keeps_lf_and_has_no_bom(self) -> None:
+        self.main.write_bytes(b'write(*,*) "Done!"\nwrite(*,*) "Input path:"\n')
+        baseline = engine.create_baseline(
+            self.target, ["demo.f90", "other.f90"], platform="linux"
+        )
+        self.baseline_path.write_text(json.dumps(baseline), encoding="utf-8")
+        tool = engine.PatchEngine(
+            target=self.target,
+            patch_root=self.patch_root,
+            mapping_path=self.mapping_path,
+            baseline_path=self.baseline_path,
+            source_encoding="utf-8",
+            platform="linux",
+        )
+        tool.apply()
+        changed = self.main.read_bytes()
+        self.assertFalse(changed.startswith(b"\xef\xbb\xbf"))
+        self.assertIn('write(*,*) "完成！"', changed.decode("utf-8"))
+        self.assertNotIn(b"\r\n", changed)
+        manifest = json.loads((self.state / "applied.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["platform"], "linux")
+        self.assertEqual(manifest["source_encoding"], "utf-8")
 
     def test_unencodable_translation_is_rejected_before_writing(self) -> None:
         with self.mapping_path.open("w", encoding="utf-8-sig", newline="") as stream:

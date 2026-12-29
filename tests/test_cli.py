@@ -92,6 +92,45 @@ class CliTests(unittest.TestCase):
         self.assertEqual(code, 0, err)
         self.assertEqual(self.source.read_bytes(), b'write(*,*) "Done!"\nwrite(*,*) "Input path:"\n')
 
+    def test_linux_target_defaults_to_utf8_without_bom(self) -> None:
+        self.target.joinpath("Makefile").write_text("all:\n", encoding="ascii")
+        self.baseline.write_text(
+            json.dumps(
+                engine.create_baseline(self.target, ["Makefile", "demo.f90"], platform="linux")
+            ),
+            encoding="utf-8",
+        )
+        code, out, err = self.invoke("apply")
+        self.assertEqual(code, 0, err)
+        self.assertIn("UTF-8 (无 BOM)", out)
+        self.assertIn("make 或 make noGUI", out)
+        changed = self.source.read_bytes()
+        self.assertFalse(changed.startswith(b"\xef\xbb\xbf"))
+        self.assertIn('"完成！"', changed.decode("utf-8"))
+        code, out, err = self.invoke("restore")
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self.source.read_bytes(), b'write(*,*) "Done!"\nwrite(*,*) "Input path:"\n')
+
+    def test_explicit_platform_can_resolve_an_ambiguous_directory(self) -> None:
+        self.target.joinpath("Makefile").write_text("all:\n", encoding="ascii")
+        self.target.joinpath("Multiwfn.vfproj").write_text("<Project/>\n", encoding="ascii")
+        self.baseline.write_text(
+            json.dumps(
+                engine.create_baseline(
+                    self.target,
+                    ["Makefile", "Multiwfn.vfproj", "demo.f90"],
+                    platform="linux",
+                )
+            ),
+            encoding="utf-8",
+        )
+        code, _, err = self.invoke("check")
+        self.assertEqual(code, 1)
+        self.assertIn("无法自动判断平台", err)
+        code, out, err = self.invoke("check", "--platform", "linux")
+        self.assertEqual(code, 0, err)
+        self.assertIn("平台：Linux", out)
+
     def test_errors_are_concise_and_nonzero(self) -> None:
         code, out, err = self.invoke("restore")
         self.assertEqual(code, 1)
@@ -124,7 +163,7 @@ class CliTests(unittest.TestCase):
             with self.assertRaises(SystemExit) as raised:
                 cli.main(["--version"])
         self.assertEqual(raised.exception.code, 0)
-        self.assertEqual(output.getvalue().strip(), "Multiwfn-zh-patch 1.4.1")
+        self.assertEqual(output.getvalue().strip(), "Multiwfn-zh-patch 1.5.0")
 
     def test_patch_py_is_the_direct_python_entrypoint_without_command_wrappers(self) -> None:
         self.assertEqual([], list(PATCH_ROOT.glob("*.cmd")))
