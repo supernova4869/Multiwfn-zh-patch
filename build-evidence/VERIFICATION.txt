@@ -1,7 +1,7 @@
 Multiwfn 屏幕提示中文补丁 — 英文标点与空格规范化验证
 日期：2026-12-29
 补丁版本：v1.4.1
-目标：F:\Programming\Fortran\Multiwfn（当前为已应用的新版中文 GBK 状态）
+目标：F:\Programming\Fortran\Multiwfn（以下为 v1.4.1 构建验证时的历史状态；当日下午恢复后现为英文原文，见 build-evidence\recovery-2026-12-29\RECOVERY.txt）
 补丁：F:\Programming\Fortran\Multiwfn-zh-patch
 
 一、环境与资产
@@ -47,8 +47,9 @@ project-baseline.json 仍为 67 个原始文件；SHA-256 4e77e7f92adbca45378cda
 实际输出样例：`Multiwfn -- 多功能波函数分析程序`、`版本 2026.12.26 (发布日期与版本号相同) `、`开发者: Tian Lu (北京科音自然科学研究中心) `、`请稍候... `、`错误: ...`、`标题行: ...`、`已加载 ... 成功! `、`"q": 正常退出程序`、`其他功能 (第 1 部分)`；均不再使用中文标点。参考文献 `J. Comput. Chem., 33, 580 (2012) DOI: ...` 保留原样。
 对应用后的 51 个 .f90 再做字符串级审计：扫描到 18,915 个 stdout 显示字面量，其中 12,923 个含中文；只有 2 个未翻译的英文参考文献含 U+2013 en dash，没有中文标点。文件字节中其余中文标点仅存在于原有中文注释（forcefield/function/fuzzy/util），不是屏幕提示，也不在补丁修改范围。
 
-五、还原与最终状态
+五、还原与 v1.4.1 交付状态（历史）
 执行 python patch.py restore --project-dir ...：51 个受管文件逐字节恢复；67 个基准文件 SHA-256 全部一致，.state 清理。
 再次 python patch.py apply --project-dir ...：51 个文件 after_sha256 与操作前 manifest 逐项一致，替换数 12,929，编码 gbk，mapping SHA 3dc6fe...bfa40；当前 manifest 时间为 2026-12-29T03:41:25+00:00。
-当前 Multiwfn：应用新版中文 GBK 源文件（51 个，均无 BOM），最终中文 exe 哈希 18e41194...7b9b2。补丁压缩包生成于最后文档更新后，不含 .state、__pycache__、.cmd/.bat、.git，解压即可离线使用。
+当时交付的 Multiwfn：应用新版中文 GBK 源文件（51 个，均无 BOM），最终中文 exe 哈希 18e41194...7b9b2。补丁压缩包生成于最后文档更新后，不含 .state、__pycache__、.cmd/.bat、.git，解压即可离线使用。
+后续状态：用户误删备份后已按 recovery-2026-12-29\RECOVERY.txt 从 pristine 源包重建备份并 restore；现在 67 个基准文件全部匹配英文原文，.state 不存在，status 显示英文原文/未应用；当前 exe 仍是上文的中文构建、未重新编译。
 注意：如果 Visual Studio 仍打开旧缓冲，请重新加载文件，不要保存旧内容覆盖磁盘。
