@@ -1,0 +1,5 @@
+startup-arg: exit=0 raw_bytes=1825 GBK_strict=OK U+FFFD=0 lines=43 lines_with_CJK=41 (95.3%) non_CJK=2 nonASCII_punct_lines=0
+startup-stdin: exit=0 raw_bytes=2096 GBK_strict=OK U+FFFD=0 lines=46 lines_with_CJK=44 (95.7%) non_CJK=2 nonASCII_punct_lines=0
+submenu-100: exit=0 raw_bytes=3630 GBK_strict=OK U+FFFD=0 lines=90 lines_with_CJK=88 (97.8%) non_CJK=2 nonASCII_punct_lines=0
+submenu-200: exit=0 raw_bytes=3585 GBK_strict=OK U+FFFD=0 lines=88 lines_with_CJK=86 (97.7%) non_CJK=2 nonASCII_punct_lines=0
+submenu-300: exit=0 raw_bytes=3303 GBK_strict=OK U+FFFD=0 lines=82 lines_with_CJK=80 (97.6%) non_CJK=2 nonASCII_punct_lines=0

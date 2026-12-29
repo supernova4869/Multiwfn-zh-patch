@@ -1,0 +1,54 @@
+Multiwfn 屏幕提示中文补丁 — 英文标点与空格规范化验证
+日期：2026-12-29
+补丁版本：v1.4.1
+目标：F:\Programming\Fortran\Multiwfn（当前为已应用的新版中文 GBK 状态）
+补丁：F:\Programming\Fortran\Multiwfn-zh-patch
+
+一、环境与资产
+Python 3.10.15（仅标准库）；Visual Studio Community 2026 18.13.2；Intel Fortran ifx 2026.3.0 Build 20261206。
+入口只用 Python：python patch.py ACTION --project-dir DIR；--project-dir 必填；--source-encoding 默认 gbk，可选 utf-8-sig。
+外置映射 mappings\zh-CN.csv（UTF-8 BOM，四列 id,english,chinese,note）：
+10,241 条 = 329 条人工校订核心 + 8,334 条批量翻译的普通提示/菜单/标题 + 1,578 条批量翻译的格式串内嵌标签。
+最终映射大小 1,759,874 字节；SHA-256 3dc6fe7510ea105ca52c2384102445059b998d7e87827af64ed20fe5d69bfa40。
+project-baseline.json 仍为 67 个原始文件；SHA-256 4e77e7f92adbca45378cda8dc3bbb7daf31f04ff1ddc7896dcb7d17086cc7e63。
+50 个 unittest 测试全部通过（TEST_EXIT=0），其中 7 个为标点/技术语法测试，1 个断言默认 10,241 条词条均不含非 ASCII 标点，另有 1 个命令行版本号测试。版本历史见 CHANGELOG.md。
+
+二、用户要求与规范化规则
+要求：“将所涉及字符串的标点改为英文+空格，不要直接用中文标点”。
+新增 multiwfn_i18n/punctuation.py，并在补丁生成过程中对每个 chinese 字段应用；原始 patch.py/patch 引擎仍离线运行。
+- 句读：：→": "，→", "。→". "！→"! "？→"? "；→"; "、→", "。省略号 ……/… → "... "；破折号 ——/—/－ → "-- "/"- "/"- "。即英文标点后保留恰好一个空格。
+- 原有英文标点若紧贴中文而缺空格也补一个：错误:找不到文件,请重试 → 错误: 找不到文件, 请重试；注意:所有量均为原子单位. → 注意: 所有量均为原子单位.。末尾标点同样保留尾随空格。
+- 括号、方括号、英文双引号加在中文外侧的间隔：使用（默认）值 → 使用 (默认) 值；输入“q”可返回 → 输入 "q" 可返回；功能(第1部分)完成 → 功能 (第1部分) 完成。ASCII 括号和引号紧贴其内容，不把 f(x) 之类技术表达拆开。
+- 数学符号 ≥ 改 ASCII >=；全角＃、＋、＝等改 ASCII；孤立的中点 · 不再保留：两条受影响的劣质自动译文改为明确表述（Mayer 键级；以及 '( 区域...方向...范围...埃...长度...原子数...)' 的格式串）。
+- 不改技术语法中的标点：数字清单 1,3-6,8、小数 3.14、版本/文件名/扩展名 settings.ini、new.fch、.33 file、URL 的 : 与路径不强行加空格；连字符复合词也不拆。
+- 格式串只处理引号内可读文本，括号、逗号、i3/f12.6/a 等描述符及格式骨架不动。例如 "(' 当前值：',i3)" → "(' 当前值: ',i3)"。
+- 全量检查 find_non_ascii_punctuation：10,241 条 chinese 均无中文/全角标点（0 条残留）；7,683 条因此改变（manual 184 + 自动 7,499 = 7,683；普通文本 6,437、格式文本 1,246）。
+- 硬编码标点示例已更新：Done! → "完成! "；Cannot find ... → "找不到该文件, 请重新输入! "；Wait → "请稍候... "；错误说明缩为 "错误: ...! ... . "。
+- 标点转换离线脚本及前后 CSV 备份在临时工作区，完成后删除；补丁包不吸附任何临时分析文件。
+
+三、长度/编码安全复核
+原始插件安全上限仍为：chinese 在所选的源文件编码（默认 GBK）下 ≤ max(english 字节数, 40)。未放宽。
+规范化前 20 条长词条会超出上限 1-3 字节：3 条普通消息使用更紧凑但仍符合标点的措辞；17 条格式串仅收回中文标签前可选的 1-2 个对齐空格（如 "  布居: " → " 布居: "），描述符不动。最终 10,241 条全部通过 load_mapping('gbk') 与 GBK 编码，无超预算、无无法编码字符。
+与旧译文相比：674 条自动译文因强制英文标点后补空格增加 1-5 个 GBK 字节；其中 22 条现在比英文原字节更长（最多多 7 字节，均为原字节≤34 的短标签），但全部仍 ≤ max(原字节,40)。此前声明的“所有自动译文绝对零增长”已不再适用，实际保证以引擎的 max(原字节,40) 上限为准；这是本次按用户要求增加标点空格的直接结果。
+批量译文仍为机器翻译初稿加术语规则修订，不是全量人工精校；未翻译的结果表格数值/单位/缩写、参考文献保留原状。
+
+四、写入、构建与运行验证
+目标状态：apply 输出 51 个源文件、12,929 处替换、映射表 10,241 条、编码 GBK (CP936/ANSI，无 BOM)。
+应用后 manifest：51 个文件，source_encoding=gbk，mapping SHA=3dc6fe...bfa40，applied_at=2026-12-29T03:41:25+00:00；当前 .state 完整，可还原。
+构建：当前 x64\Release\BuildLog.htm（已归档为 build-evidence\zh-CN\BuildLog-zh-CN.htm）记录 Compiling with Intel Fortran Compiler 2026.3.0、Linking...、0 error(s), 0 warning(s)。v1.4.0 初次构建的控制台日志保存在 devenv-zh-CN-v1.4.0*.log 供追溯。
+最终已归档中文 exe：39,961,088 字节；SHA-256 18e41194fd335de86f173643fe5992db37fe64d3d3fec74c1126c378a677b9b2。dist\zh-CN\Multiwfn.exe、SHA256SUMS.txt 与目标 x64\Release\Multiwfn.exe 哈希一致；libiomp5md.dll 仍是配套文件版本 20261016。
+实际运行（项目当前中文 exe，输入 smoke-water.xyz，原 stdout 按 GBK 严格解码，UTF-8 严格解码失败属预期本地 ANSI）：
+- startup arg → q：exit 0，1825 字节，43 个非空行，41 行含中文，43 行均无非 ASCII 标点（两条纯英文参考文献除外）；U+FFFD=0。
+- startup stdin → q：exit 0，2096 字节，46 行中 44 行含中文；U+FFFD=0。
+- 主功能 100 → 0 → q：exit 0，3630 字节，90 行中 88 行含中文；未发现非 ASCII 标点行。
+- 200 → 0 → q：exit 0，3585 字节，88 行中 86 行含中文；未发现非 ASCII 标点行。
+- 300 → 0 → q：exit 0，3303 字节，82 行中 80 行含中文；未发现非 ASCII 标点行。主菜单条目显示为 `300 其他功能 (第3部分) `，为 v1.4.1 的标题间距微调。
+原始 GBK 字节/文本保存于 build-evidence\zh-CN\smoke-zh-CN-{arg,stdin}-*.{bin,txt}、submenu-{100,200,300}-raw.bin 及对应 -output-gbk.txt；汇总见 smoke-final-summary.txt、submenu-final-summary.txt。
+实际输出样例：`Multiwfn -- 多功能波函数分析程序`、`版本 2026.12.26 (发布日期与版本号相同) `、`开发者: Tian Lu (北京科音自然科学研究中心) `、`请稍候... `、`错误: ...`、`标题行: ...`、`已加载 ... 成功! `、`"q": 正常退出程序`、`其他功能 (第 1 部分)`；均不再使用中文标点。参考文献 `J. Comput. Chem., 33, 580 (2012) DOI: ...` 保留原样。
+对应用后的 51 个 .f90 再做字符串级审计：扫描到 18,915 个 stdout 显示字面量，其中 12,923 个含中文；只有 2 个未翻译的英文参考文献含 U+2013 en dash，没有中文标点。文件字节中其余中文标点仅存在于原有中文注释（forcefield/function/fuzzy/util），不是屏幕提示，也不在补丁修改范围。
+
+五、还原与最终状态
+执行 python patch.py restore --project-dir ...：51 个受管文件逐字节恢复；67 个基准文件 SHA-256 全部一致，.state 清理。
+再次 python patch.py apply --project-dir ...：51 个文件 after_sha256 与操作前 manifest 逐项一致，替换数 12,929，编码 gbk，mapping SHA 3dc6fe...bfa40；当前 manifest 时间为 2026-12-29T03:41:25+00:00。
+当前 Multiwfn：应用新版中文 GBK 源文件（51 个，均无 BOM），最终中文 exe 哈希 18e41194...7b9b2。补丁压缩包生成于最后文档更新后，不含 .state、__pycache__、.cmd/.bat、.git，解压即可离线使用。
+注意：如果 Visual Studio 仍打开旧缓冲，请重新加载文件，不要保存旧内容覆盖磁盘。

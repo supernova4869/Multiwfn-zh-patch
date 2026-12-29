@@ -1,0 +1,274 @@
+{
+  "schema": 1,
+  "description": "Original English source files for Multiwfn 2026.12.26 Win64",
+  "files": {
+    "0123dim.f90": {
+      "sha256": "6e0359f21b69d252e85b7af3705320839c934dd2455374d239f23e09c7c61821",
+      "size": 145739
+    },
+    "1e2eint.f90": {
+      "sha256": "0b669097e8ae4177dd61c65ae0106cef9321a2f1f7c41899a2c6b91149057895",
+      "size": 290354
+    },
+    "AdNDP.f90": {
+      "sha256": "a2456cf07fab33f08662fb17b1a3b7de0668d8c158e213d805ce272fe348168d",
+      "size": 38501
+    },
+    "Bspline.f90": {
+      "sha256": "f6ac62400f9c24f6decd7774369f05122f995f697f90c89c87b413f0c070dd21",
+      "size": 210001
+    },
+    "CDA.f90": {
+      "sha256": "ed4c2916e119f93b26331fb80360d0544d2df74e0ce2c2246eff86f171ddb803",
+      "size": 64621
+    },
+    "CDFT.f90": {
+      "sha256": "2b95194aca85c562093a11b7d9491e8e8d39c48b00db8dbfb1b1a8446b623c5d",
+      "size": 97998
+    },
+    "DFTxc.f90": {
+      "sha256": "2001c9275cff87d1b4dc33b02ff692eb6c653d542585a2c8ad202dd794fb287c",
+      "size": 272434
+    },
+    "DOS.f90": {
+      "sha256": "bd812af0305dfecb9385e44d9067901606c7dbc7cf435915333f06ed361727b5",
+      "size": 106334
+    },
+    "EDA.f90": {
+      "sha256": "52713ea158663889225bd7b025ae470a8a83e5ea0dc28de97645d3b096c23c48",
+      "size": 111615
+    },
+    "ETS_NOCV.f90": {
+      "sha256": "5ccbfdf5fa7cc98abb191cd817ccfe0669af175a6a198a0014cd14075333b7e4",
+      "size": 45030
+    },
+    "GUI.f90": {
+      "sha256": "2e021930ac1538bf5474262453048b54a70f73e0677ef175d8c5911be8a03e0e",
+      "size": 121607
+    },
+    "LSB.f90": {
+      "sha256": "5c1f6b9b87f3669620126553d677416836baca938ec78bbc85052b65b613493f",
+      "size": 83646
+    },
+    "Lebedev-Laikov.F": {
+      "sha256": "05520c0ed918991ccdbc873fa9c914cd70acfae68193000cf8f27a442389d76b",
+      "size": 261358
+    },
+    "MD.f90": {
+      "sha256": "1a675b02feee774966152b5579ec502ebb35356f3bbe5329047f7ca046ee9688",
+      "size": 182868
+    },
+    "Multiwfn.f90": {
+      "sha256": "085e48cf415c406bbfa0e708742777346fdf6be0246f225267c8457b257b8842",
+      "size": 39051
+    },
+    "Multiwfn.slnx": {
+      "sha256": "91e88a97a07b02eb908740b3fb0a4f9a98340968507034b328f6114f48c46b2b",
+      "size": 269
+    },
+    "Multiwfn.vfproj": {
+      "sha256": "769519d53afbc193470e102a0b4f08fab5af711c78507e73dec0274989e81c12",
+      "size": 6708
+    },
+    "NAONBO.f90": {
+      "sha256": "bc3b78ae791ebae29d0e52ea0160ed33777108365a9564552b24c7cfff4552f3",
+      "size": 17861
+    },
+    "PBC.f90": {
+      "sha256": "a6a5ec8baacd06c4ae19cda510406ee5f20027c3277d4f533daaa6f8763ac0b6",
+      "size": 253265
+    },
+    "SCF.f90": {
+      "sha256": "86402f9dfb64d699ca89696e1f4e3bcd189b70c8108dd191ce099fcd8dc49194",
+      "size": 111469
+    },
+    "atmraddens.f90": {
+      "sha256": "2dc9c1b71e623f57726d4c30e6b2a7c018452e9d2c4378e1a7d96a68901c28c4",
+      "size": 723784
+    },
+    "basin.f90": {
+      "sha256": "5ef069ba6ca84c9a70a08054e19cf99774c9d4a46a06d41858f71f71ac483b70",
+      "size": 198322
+    },
+    "bondorder.f90": {
+      "sha256": "f9bee8e88357a6f13692ab18a0544a941a6f33f2b51fe44ca8c0e6c3589b2f63",
+      "size": 38003
+    },
+    "cp2kmate.f90": {
+      "sha256": "5eb21d5d5519cc8c6fbd647825cda3cd211b8c5de3159108b84b6a779d5ea047",
+      "size": 271214
+    },
+    "define.f90": {
+      "sha256": "0172322bb066cf7859233b1cce1f0dfecd775559df0e38a40820b0087e888db9",
+      "size": 65236
+    },
+    "deloc_aromat.f90": {
+      "sha256": "310de115131eb213b71aaaf5f960566d85b39ff90e6b94e439cc175a92ef0c2b",
+      "size": 130685
+    },
+    "disifl_d.lib": {
+      "sha256": "7d9af51e6f68d3712f30c1534b69c16bd9472994020086f36feab1f1ce1d436e",
+      "size": 3713686
+    },
+    "dislin_d.f90": {
+      "sha256": "2e084cc19bb5c40ffc6bfcd9d99328e3fc31fe227cb9817ecc7a1b4538e99a51",
+      "size": 128584
+    },
+    "edflib.f90": {
+      "sha256": "ca71a416547f1052913b805471114f18280b565ad96d74f9317204700c987a86",
+      "size": 486160
+    },
+    "excittrans.f90": {
+      "sha256": "b5be601385aeda1730a7ca3160b5a585331b4d51056e57f4a603504ada2152a5",
+      "size": 285728
+    },
+    "ext/2F2.f90": {
+      "sha256": "e96de05b04c63f60a42de1292514866d43c7c5fa71b53eb6db99bf1e16d0842d",
+      "size": 7432
+    },
+    "ext/frj.f90": {
+      "sha256": "21e7cba93a8e3f03f72def2131be026422fc251c4cbb2a6430ea84d18924db54",
+      "size": 321907
+    },
+    "ext/no2F2.f90": {
+      "sha256": "54f1f48fda6525a11b3c19c1e20da9b25dd36575cc125ae68d8fd3e49d922997",
+      "size": 316
+    },
+    "fileI.f90": {
+      "sha256": "a1989f96cf6660d87431e31bc682ea6ea9cd1aa4cdea51672dd6092857479b50",
+      "size": 283143
+    },
+    "fileO.f90": {
+      "sha256": "f4f0f3ea6a885dcc6daa2f7e10d9c2d4dca1c297bdb006030dfef22f5813ea14",
+      "size": 172408
+    },
+    "forcefield.f90": {
+      "sha256": "1cd72e307ef9ca26630f424016851b14320ac33618b1e2651173ba8b08686b45",
+      "size": 429018
+    },
+    "function.f90": {
+      "sha256": "6c7eacd82caf8c391400a409d07d811caa76128e20853f6337b8f4b14192d068",
+      "size": 268274
+    },
+    "fuzzy.f90": {
+      "sha256": "c4e61601f617afc306e14f82dcba23abf061d7a1c1d4bb300243b57a518d0d19",
+      "size": 132465
+    },
+    "geomvar.f90": {
+      "sha256": "5524ff56134fd733e01ba25d53c4768f1dfdc2b59eff7efd8ed2deddbf12b3f5",
+      "size": 63071
+    },
+    "grid.f90": {
+      "sha256": "2e3a0ea55a957b06d2f335d30174b711e7765726a96d16d1afb412f563e25468",
+      "size": 37887
+    },
+    "hyper_polar.f90": {
+      "sha256": "a80794bba9562c2679093f30296442e3439c5d83049956fabe8192bf46ec0fc0",
+      "size": 111862
+    },
+    "integral.f90": {
+      "sha256": "c3a7cd6b7f0c4a95ec5e5fb050e3047e33758d0501fb451c9208d16e173275e2",
+      "size": 42741
+    },
+    "libreta_hybrid/boysfunc.f90": {
+      "sha256": "ecf1b7d3c3a354f7b6c002e83379a8fd122af460b0aecb17c2781309fda9f561",
+      "size": 4080
+    },
+    "libreta_hybrid/ean.f90": {
+      "sha256": "5cc49341e281a5f4c000e8e35178bbb4aedb0a3fe9cb516b67b6ed966851f8d2",
+      "size": 35585
+    },
+    "libreta_hybrid/eanvrr_012345.f90": {
+      "sha256": "ffc91dfbb3800473cab9b8d4450c22fd9cc674f706dd953d688a52a8fef8f8df",
+      "size": 918979
+    },
+    "libreta_hybrid/hrr_012345.f90": {
+      "sha256": "a4ae6581664bfac1e9436c575b6dd11e8a31b8d9afe80012a190866bc42316f3",
+      "size": 83313
+    },
+    "libreta_hybrid/libreta.f90": {
+      "sha256": "df6c1e5009ece01756730e76f0d7b8e68775af5c2d67cd1c2a1c4766543e5983",
+      "size": 37637
+    },
+    "minpack.f90": {
+      "sha256": "899e5e3429360eb616e42ab8998b558130a9c44a5a095f1f30c036c7b7cc4ab0",
+      "size": 159571
+    },
+    "mouse_rotate.f90": {
+      "sha256": "6a03a2be9729facb147dcdfbeb3938b782146764e58162f0310ee3a56445e17a",
+      "size": 25367
+    },
+    "orbcomp.f90": {
+      "sha256": "898a36935b173edad824a72922fab9635f886dccaf271f543cc1ca83a4152414",
+      "size": 68466
+    },
+    "orbloc.f90": {
+      "sha256": "cc28f094dc17ea22cee01c3b97ab8a87523fc0c6627d98b64e57ecc59d3cff4a",
+      "size": 53555
+    },
+    "otherfunc.f90": {
+      "sha256": "f7c6cabed22d9cb8c413c901a59d1c62bc33e2f5b9ef6bd4833e2e7010b19a77",
+      "size": 196192
+    },
+    "otherfunc2.f90": {
+      "sha256": "69d89ddf3ec514ecd98be649978643a123f18d5f8526101cc13010cca64c9a26",
+      "size": 132107
+    },
+    "otherfunc3.f90": {
+      "sha256": "630aec1324c92cf3db41ec1107351ec3a18688fbb36d758a8ef1c95f2497381c",
+      "size": 264786
+    },
+    "plot.f90": {
+      "sha256": "212697db8571c4527ab56730a9c1fabe8b82f7d1c723fa3f397a34205cd52a0f",
+      "size": 123107
+    },
+    "population.f90": {
+      "sha256": "e48bacd7e79ce07cd5737fb37cd81bf226b0313ba36ea20fc01e947629be68d9",
+      "size": 128727
+    },
+    "population_ESP.f90": {
+      "sha256": "771ae22929894888610814c32dc179e8993f4d9f95fd3afccfcb6ad8da722c6d",
+      "size": 189308
+    },
+    "population_geom.f90": {
+      "sha256": "ddfc814fc48577ab6642b041b7fadb7ec1a5b1f0d3fb1b835a53da2c79c8f378",
+      "size": 459883
+    },
+    "procgriddata.f90": {
+      "sha256": "304d0030bcd5eaa711b518a0aad24eb4cabcb1a484bbcde962a16aaa14ed2253",
+      "size": 57842
+    },
+    "semiempirical.f90": {
+      "sha256": "1b7c44d94080e6bf8d536d8ff0be87935c1c7cd45a8f7c060f270bf7e70bba27",
+      "size": 98187
+    },
+    "spectrum.f90": {
+      "sha256": "2e1f7fc843b6a7e97c3cab6422fa3c28a80b477f3b85e8c19573dff85a351c09",
+      "size": 298977
+    },
+    "sub.f90": {
+      "sha256": "a7319860321074ed8afae5ae091ee28270cfc37d51b6dd94ed2b5f7481212883",
+      "size": 241067
+    },
+    "surfana.f90": {
+      "sha256": "5903b5f7ac722ec1edd0ee7ada0758092aa512ea37dd131be278e84c0aae1880",
+      "size": 144166
+    },
+    "symmetry.f90": {
+      "sha256": "a56c4f80e5fe40049fbf4d5191d9c463090b287e2ee80d151d8ebc5380418737",
+      "size": 208810
+    },
+    "topology.f90": {
+      "sha256": "6cc7b29cc7ae83db457b6050fd73f303fd4a503433814ebd67aeb0609a68bc19",
+      "size": 125651
+    },
+    "util.f90": {
+      "sha256": "b7e88d1c6b732cf2281b23e1040ddb03a3de299ad87eb66340f39616ea40d925",
+      "size": 98888
+    },
+    "visweak.f90": {
+      "sha256": "a96453ebce07b82df1ac29411126c6d7c8ad33861de8c74558384da20be6cc6b",
+      "size": 71869
+    }
+  }
+}
